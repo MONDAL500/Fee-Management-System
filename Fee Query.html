@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🎓 College Fees — AI Query System</title>
+<style>
+  :root{
+    --bg1:#071028;--bg2:#0f1724;--card:#0b1220;
+    --muted:#94a3b8;--accent:#6ee7b7;--accent2:#469de5;
+    --glass:rgba(255,255,255,0.04);--glass-2:rgba(255,255,255,0.02);
+    --radius:14px;--shadow:0 6px 24px rgba(2,6,23,0.6);--glass-border:rgba(255,255,255,0.03);
+  }
+  *{box-sizing:border-box;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+  html,body{
+    height:100%;margin:0;
+    background:linear-gradient(270deg,var(--bg1),var(--bg2),#1c2e58,var(--bg1));
+    background-size:400% 400%;
+    animation:moveBg 16s ease infinite;
+    color:#e4e5eb;
+  }
+  @keyframes moveBg{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+
+  .container{max-width:1100px;margin:36px auto;padding:28px}
+  header{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:60px;height:60px;border-radius:12px;
+    background:linear-gradient(135deg,#0ea5a0,#7c3aed);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:22px;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:20px}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:20px}
+  .card{background:linear-gradient(180deg,var(--glass),var(--glass-2));
+    border-radius:var(--radius);padding:18px;border:1px solid var(--glass-border);
+    box-shadow:var(--shadow)}
+  .btn{padding:10px 12px;border-radius:10px;border:none;
+    background:linear-gradient(90deg,#10b981,#06b6d4);color:#04202a;
+    font-weight:600;cursor:pointer;transition:0.2s}
+  .btn:hover{transform:scale(1.04);}
+  select,input[type="number"],input[type="text"]{
+    width:100%;padding:10px;border-radius:8px;
+    border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit
+  }
+  footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+  /* animated heading box style */
+  .section-title{
+    font-size:1.1rem;
+    text-align:center;
+    padding:10px;
+    border:2px solid transparent;
+    border-radius:12px;
+    background:linear-gradient(#0b1220,#0b1220) padding-box,
+               linear-gradient(90deg,var(--accent),var(--accent2)) border-box;
+    color:var(--accent);
+    font-weight:600;
+    letter-spacing:0.5px;
+    box-shadow:0 0 12px rgba(110,231,183,0.2);
+  }
+
+  .faq-list{display:grid;gap:10px;margin-top:20px}
+  .faq{padding:12px;border-radius:10px;
+    background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02)}
+  .faq h3{margin:0;font-size:14px}
+  .faq p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .chat-area{display:flex;flex-direction:column;height:520px;
+    background:linear-gradient(180deg,rgba(40,0,60,0.4),rgba(0,20,60,0.4));
+    border:1px solid rgba(110,70,255,0.3);
+    box-shadow:0 0 20px rgba(90,50,255,0.3), inset 0 0 8px rgba(110,70,255,0.4);
+    border-radius:var(--radius);
+  }
+
+  .messages{
+    flex:1;overflow:auto;padding:12px;
+    display:flex;flex-direction:column;justify-content:flex-end;gap:10px
+  }
+  .msg{max-width:78%;padding:10px;border-radius:12px;background:#071427;border:1px solid rgba(255,255,255,0.02)}
+  .msg.me{align-self:flex-end;background:linear-gradient(90deg,#0ea5a0,#06b6d4);color:#012;}
+  .input-row{display:flex;gap:10px;padding-top:10px}
+  .input-row input{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+  .chip{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.02);font-size:13px;margin-right:8px;cursor:pointer}
+  .total{font-weight:700;font-size:18px;margin-top:6px}
+  .summary-box{margin-top:14px;padding:12px;border-radius:10px;
+    background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.04);}
+  .summary-actions{margin-top:8px;display:flex;gap:10px}
+  .voice-btn,.sound-toggle{
+    background:rgba(255,255,255,0.08);border:none;
+    border-radius:10px;cursor:pointer;width:44px;height:44px;font-size:20px;color:#9b8cff;
+    box-shadow:0 0 8px rgba(130,100,255,0.6),0 0 12px rgba(130,100,255,0.4);
+    animation:glowPulse 3s ease-in-out infinite alternate;
+  }
+  @keyframes glowPulse{
+    0%{box-shadow:0 0 6px rgba(130,100,255,0.5);}
+    100%{box-shadow:0 0 18px rgba(130,100,255,0.9);}
+  }
+  @media(max-width:980px){.grid{grid-template-columns:1fr}.chat-area{height:420px}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">CF</div>
+        <div>
+          <h1>College Fees — AI Query System</h1>
+          <p class="lead">Ask about fees, scholarships, due dates and calculate totals.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left column -->
+      <div>
+        <div class="card">
+          <div class="section-title">🧮 Fees Calculator</div>
+          <div class="calc" style="display:grid;gap:10px;margin-top:14px">
+            <div class="row" style="display:flex;gap:10px">
+              <div class="field" style="flex:1">
+                <label>Course</label>
+                <select id="course">
+                  <option value="bcom">B.Com</option>
+                  <option value="bsc">B.Sc</option>
+                  <option value="ba">B.A</option>
+                  <option value="mca">MCA</option>
+                  <option value="btech">B.Tech</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1">
+                <label>Semester</label>
+                <select id="semester"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+              </div>
+            </div>
+            <div class="row" style="display:flex;gap:10px">
+              <div class="field" style="flex:1">
+                <label>Tuition Fee (per sem)</label>
+                <input type="number" id="tuition" value="8000" />
+              </div>
+              <div class="field" style="flex:1">
+                <label>Hostel (optional)</label>
+                <input type="number" id="hostel" value="6000" />
+              </div>
+            </div>
+            <div class="row" style="display:flex;gap:10px">
+              <div class="field" style="flex:1">
+                <label>Other charges</label>
+                <input type="number" id="other" value="800" />
+              </div>
+              <div class="field" style="flex:1">
+                <label>Scholarship / Discount</label>
+                <input type="number" id="discount" value="0" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+              <button class="btn" id="calcBtn">Calculate</button>
+              <div class="total" id="totalDisplay">Total: ₹ 0</div>
+            </div>
+          </div>
+          <div id="summaryBox" class="summary-box" style="display:none"></div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <input id="quickQuery" placeholder="Type your question (e.g. Hostel fees for BCom 2nd sem)" style="flex:1;padding:12px;border-radius:10px;border:none;background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.04)" />
+            <button class="btn" id="askBtn">Ask AI</button>
+            <button class="voice-btn" id="voiceBtn" title="Speak"><span>🎤</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div>
+        <div class="card chat-area">
+          <div class="section-title">🤖 Query Assistant</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">
+            <div style="font-size:13px;color:var(--muted)">Ask anything about college fees or due dates.</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="sound-toggle" id="soundToggle" title="Toggle Sound">🔈</button>
+              <div class="chip" id="resetChat">🔄 Reset</div>
+            </div>
+          </div>
+
+          <div id="messages" class="messages"></div>
+
+          <div class="input-row">
+            <input id="chatInput" placeholder="E.g. What is hostel fee for BTech 3rd sem?" />
+            <button class="btn" id="sendBtn">Send</button>
+          </div>
+
+          <div style="margin-top:8px">
+            <div class="chip" data-q="What are the tuition fees for BTech?">Tuition fees</div>
+            <div class="chip" data-q="When is the fee due for Semester 2?">Due date</div>
+            <div class="chip" data-q="What documents are needed for fee payment?">Documents</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:30px">
+      <h3>📘 Popular FAQs</h3>
+      <div id="faqArea" class="faq-list"></div>
+    </div>
+
+    <footer>Made with ❤️ — 𝗦𝗵𝗿𝗲𝘆𝗮𝗻𝗝𝗮𝗻𝗮 𝗛𝗮𝗹𝗱𝗮𝗿  </footer>
+  </div>
+
+<script>
+const FAQS=[
+  {q:'What is the tuition fee for B.Tech per semester?',a:'Typical tuition for B.Tech is ₹20,000 per semester.'},
+  {q:'How to pay fees online?',a:'Use student portal → Fee Payment → Pay via UPI or card.'},
+  {q:'When are fees due?',a:'Due dates: Sem1 — July 15, Sem2 — Jan 15.'},
+  {q:'What documents are needed for payment?',a:'ID, admission number, fee receipt, ID proof.'},
+  {q:'Is there a late fee?',a:'Yes — ₹500 after due date (example).'}
+];
+const KB=[
+  {keys:['btech','b.tech','b tech'],answer:'B.Tech tuition ₹20,000/sem + hostel ₹6,000.'},
+  {keys:['bcom','b.com'],answer:'B.Com tuition ₹8,000/sem.'},
+  {keys:['due','deadline'],answer:'Common due dates: July 15 & Jan 15.'},
+  {keys:['hostel'],answer:'Hostel fees ₹6,000/semester (approx).'},
+  {keys:['scholarship','discount'],answer:'Merit-based discounts up to 50%.'}
+];
+
+function renderFAQs(){
+  const a=document.getElementById('faqArea');
+  a.innerHTML='';
+  FAQS.forEach(f=>{
+    const el=document.createElement('div');
+    el.className='faq';
+    el.innerHTML=`<h3>${f.q}</h3><p>${f.a}</p>`;
+    a.appendChild(el);
+  });
+}
+renderFAQs();
+
+const messages=document.getElementById('messages');
+let soundOn=true;
+
+function speak(text){
+  if(!soundOn)return;
+  if('speechSynthesis'in window){
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-IN';u.rate=1;
+    speechSynthesis.speak(u);
+  }
+}
+
+function pushMessage(t,who='bot'){
+  const d=document.createElement('div');
+  d.className='msg';
+  if(who==='me')d.classList.add('me');
+  d.innerText=t;
+  messages.appendChild(d);
+  messages.scrollTop=messages.scrollHeight;
+  if(who==='bot') speak(t);
+}
+
+function answerQuery(qr){
+  const q=(qr||'').toLowerCase();
+  for(const f of FAQS){if(q.includes(f.q.toLowerCase().split(' ')[2]))return f.a;}
+  for(const k of KB){if(k.keys.some(x=>q.includes(x)))return k.answer;}
+  return "Sorry, I couldn't find that. Try asking about tuition, hostel, or due date.";
+}
+
+function sendChat(t){
+  if(!t)return;
+  pushMessage(t,'me');
+  pushMessage('Thinking…');
+  setTimeout(()=>{
+    const l=messages.lastChild;
+    if(l&&l.innerText==='Thinking…')l.remove();
+    const ans=answerQuery(t);
+    pushMessage(ans);
+  },700);
+}
+
+document.getElementById('sendBtn').onclick=()=>{
+  sendChat(document.getElementById('chatInput').value.trim());
+  document.getElementById('chatInput').value='';
+};
+document.getElementById('askBtn').onclick=()=>{
+  sendChat(document.getElementById('quickQuery').value.trim());
+  document.getElementById('quickQuery').value='';
+};
+document.querySelectorAll('.chip[data-q]').forEach(c=>c.onclick=()=>{sendChat(c.dataset.q);});
+document.getElementById('resetChat').onclick=()=>{
+  messages.innerHTML='';
+  pushMessage('Hi! I am your Fees Assistant. 🎓');
+};
+resetChat.click();
+
+function calcTotal(){
+  const t=+tuition.value||0,h=+hostel.value||0,o=+other.value||0,d=+discount.value||0;
+  let total=t+h+o-d;
+  if(total<0)total=0;
+  totalDisplay.innerText=`Total: ₹ ${total.toLocaleString('en-IN')}`;
+  return total;
+}
+calcBtn.onclick=()=>{
+  const tot=calcTotal();
+  const summaryBox=document.getElementById('summaryBox');
+  summaryBox.style.display='block';
+  summaryBox.innerHTML=`
+    <strong>📋 Calculation Summary</strong><br><br>
+    Course: <b>${course.value.toUpperCase()}</b><br>
+    Semester: <b>${semester.value}</b><br>
+    Tuition: ₹${tuition.value}<br>
+    Hostel: ₹${hostel.value}<br>
+    Other: ₹${other.value}<br>
+    Discount: ₹${discount.value}<br>
+    <hr style="border-color:rgba(255,255,255,0.05)">
+    <b>Total: ₹${tot}</b>
+    <div class='summary-actions'>
+      <button class='btn' id='saveSum'>💾 Save</button>
+      <button class='btn' style='background:#ef4444;color:white' id='delSum'>🗑️ Delete</button>
+    </div>`;
+  document.getElementById('saveSum').onclick=()=>{
+    localStorage.setItem('lastSummary',summaryBox.innerHTML);
+    alert('✅ Summary saved locally!');
+  };
+  document.getElementById('delSum').onclick=()=>{
+    summaryBox.style.display='none';
+    localStorage.removeItem('lastSummary');
+  };
+  pushMessage(`Course: ${course.value.toUpperCase()}, Sem ${semester.value} → ₹${tot}`,'me');
+  setTimeout(()=>pushMessage('Calculation complete ✅'),500);
+};
+
+const soundToggle=document.getElementById('soundToggle');
+soundToggle.onclick=()=>{
+  soundOn=!soundOn;
+  soundToggle.textContent=soundOn?'🔈':'🔇';
+  speak(soundOn?'Voice enabled.':'Voice muted.');
+};
+
+const voiceBtn=document.getElementById('voiceBtn');
+if('webkitSpeechRecognition'in window){
+  const rec=new webkitSpeechRecognition();
+  rec.lang='en-IN';rec.continuous=false;rec.interimResults=false;
+  rec.onresult=e=>{
+    const text=e.results[0][0].transcript;
+    quickQuery.value=text;
+    sendChat(text);
+  };
+  voiceBtn.onclick=()=>{
+    rec.start();
+    voiceBtn.style.color='#10b981';
+    setTimeout(()=>voiceBtn.style.color='var(--accent)',2000);
+  }
+}else voiceBtn.onclick=()=>alert('Speech Recognition not supported in this browser.');
+</script>
+</body>
+</html>
